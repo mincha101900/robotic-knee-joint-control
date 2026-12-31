@@ -307,6 +307,14 @@ robotic-knee-joint-control/
 
 The notebook uses relative paths such as `../figures` when exporting images. Launch JupyterLab from the `notebooks` folder, or adjust those paths for your working directory.
 
+## Technical Report
+
+A detailed technical report is available, including the mathematical derivation, controller performance comparison, mass-uncertainty analysis, actuator torque saturation, numerical methods, and discussion of model limitations.
+
+**[Download the Technical Report (PDF)](Robotic_Knee_Joint_Technical_Report.pdf)**
+
+The report documents the numerical results associated with the reference Notebook revision `15daa64a8f9eeb59fb2e314b707f60d4d54cdab0`.
+
 ## Numerical Methods and Reproducibility
 
 ### Numerical Integration
