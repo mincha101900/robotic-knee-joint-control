@@ -127,12 +127,12 @@ Signed tracking error is defined as the desired angle minus the equilibrium angl
 
 At equilibrium, the proportional feedback torque balances the gravitational torque mismatch:
 
-$$
+```math
 K_p(\theta_d-\theta_{\mathrm{eq}})
 =
 (m_{\mathrm{actual}}-m_{\mathrm{estimated}})
 \frac{gL}{2}\sin\theta_{\mathrm{eq}}.
-$$
+```
 
 Defining the mass-estimation error as \(\Delta m=m_{\mathrm{actual}}-m_{\mathrm{estimated}}\) and the signed tracking error as \(e=\theta_d-\theta_{\mathrm{eq}}\), a first-order approximation gives
 
@@ -152,11 +152,11 @@ For example, an error of −0.5 kg produced a signed tracking error of −1.5437
 
 This asymmetry is explained by the effective restoring stiffness in the first-order approximation:
 
-$$
+```math
 K_{\mathrm{eff}}
 =
 K_p+\Delta m\frac{gL}{2}\cos\theta_d.
-$$
+```
 
 At the tested target angle of 30°, a positive mass-estimation error increases this effective stiffness, while a negative error decreases it. Consequently, the tracking-error magnitude depends on both the magnitude and sign of the mass-estimation error.
 
