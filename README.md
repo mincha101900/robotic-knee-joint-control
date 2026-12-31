@@ -107,19 +107,66 @@ Peak angles were refined using dense-output interpolation and angular-velocity z
 
 ## Mass Uncertainty Analysis
 
-The actual lower-leg mass was varied while the controller continued to use a fixed mass estimate of **3.5 kg**. Both the actual gravitational torque and moment of inertia change with actual mass.
+The sensitivity of the gravity-compensated PD controller to mass-estimation errors was investigated by varying the actual lower-leg mass from 3.0 kg to 5.0 kg while keeping the controller's estimated mass fixed at 3.5 kg.
 
-| Actual mass | Simulated angle at 5 s | Absolute tracking error |
+The actual mass affects both gravitational torque and the joint's moment of inertia, whereas the gravity-compensation term continues to use the nominal mass estimate.
+
+### Simulation Results
+
+| Actual mass (kg) | Equilibrium angle (deg) | Signed tracking error (deg) |
 |---|---:|---:|
-| 3.0 kg | 31.5437° | 1.5437° |
-| 3.5 kg | 30.0000° | 0.0000° |
-| 4.0 kg | 28.5880° | 1.4120° |
-| 4.5 kg | 27.2937° | 2.7063° |
-| 5.0 kg | 26.1047° | 3.8953° |
+| 3.0 | 31.5437 | −1.5437 |
+| 3.5 | 30.0000 | 0.0000 |
+| 4.0 | 28.5880 | +1.4120 |
+| 4.5 | 27.2937 | +2.7063 |
+| 5.0 | 26.1047 | +3.8953 |
 
-These simulated responses satisfy the notebook's steady-state checks and agree with their calculated static equilibria. The results demonstrate that mass-estimation error can leave a residual tracking error even with gravity compensation.
+Signed tracking error is defined as the desired angle minus the equilibrium angle. All five simulated responses satisfied the notebook's steady-state checks and agreed with the calculated static equilibria.
 
-![Absolute steady-state tracking error across actual lower-leg masses](figures/mass_uncertainty.png)
+### Linearized Equilibrium Analysis
+
+At equilibrium, the proportional feedback torque balances the gravitational torque mismatch:
+
+$$
+K_p(\theta_d-\theta_{\mathrm{eq}})
+=
+(m_{\mathrm{actual}}-m_{\mathrm{estimated}})
+\frac{gL}{2}\sin\theta_{\mathrm{eq}}.
+$$
+
+Defining the mass-estimation error as \(\Delta m=m_{\mathrm{actual}}-m_{\mathrm{estimated}}\) and the signed tracking error as \(e=\theta_d-\theta_{\mathrm{eq}}\), a first-order approximation gives
+
+$$
+e\approx
+\frac{\Delta m(gL/2)\sin\theta_d}
+{K_p+\Delta m(gL/2)\cos\theta_d}.
+$$
+
+The linearized model closely matched the numerical simulations. The maximum absolute difference between simulated and predicted tracking-error magnitudes was **0.00866450°** over the tested mass range.
+
+### Interpretation of Asymmetric Errors
+
+Equal positive and negative mass-estimation errors do not necessarily produce equal tracking-error magnitudes.
+
+For example, an error of −0.5 kg produced a signed tracking error of −1.5437°, whereas an error of +0.5 kg produced +1.4120°. Their absolute magnitudes differ by approximately **0.1317°**.
+
+This asymmetry is explained by the effective restoring stiffness in the first-order approximation:
+
+$$
+K_{\mathrm{eff}}
+=
+K_p+\Delta m\frac{gL}{2}\cos\theta_d.
+$$
+
+At the tested target angle of 30°, a positive mass-estimation error increases this effective stiffness, while a negative error decreases it. Consequently, the tracking-error magnitude depends on both the magnitude and sign of the mass-estimation error.
+
+The asymmetry is already present in the linearized relationship and therefore cannot be attributed exclusively to higher-order nonlinear effects.
+
+### Numerical and Analytical Comparison
+
+![Mass uncertainty analysis with linearized prediction residuals](figures/report/figure_04_mass_uncertainty.png)
+
+The upper panel compares simulated absolute tracking errors with the linearized predictions. The lower panel shows the prediction residuals, demonstrating close agreement between the numerical simulation and the first-order approximation.
 
 ## Actuator Torque Saturation
 
