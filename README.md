@@ -168,39 +168,89 @@ The asymmetry is already present in the linearized relationship and therefore ca
 
 The upper panel compares simulated absolute tracking errors with the linearized predictions. The lower panel shows the prediction residuals, demonstrating close agreement between the numerical simulation and the first-order approximation.
 
+
 ## Actuator Torque Saturation
 
-The motor torque was constrained using symmetric saturation limits while the controller continued to request gravity-compensated PD torque.
+Actuator torque saturation was investigated by limiting the delivered motor torque while allowing the gravity-compensated PD controller to calculate its unconstrained torque request.
 
-### ±5 N·m limit
-
-The controller can still reach the 30° target because the torque required to hold that angle is approximately **3.6052 N·m**. Sampled settling time changes from **0.85 s** without saturation to **0.86 s** with the ±5 N·m limit.
-
-![Joint-angle response with and without torque saturation](figures/torque_saturation.png)
-
-### ±3 N·m limit
-
-A motor limited to ±3 N·m cannot hold the 30° target. On the positive saturated equilibrium branch, the gravitational load balances the maximum available positive motor torque:
+The delivered torque is defined as
 
 ```math
-3 = \frac{mgL}{2}\sin\theta_{\mathrm{eq}}
+\tau_m = \operatorname{clip}(\tau_{\mathrm{req}},
+-\tau_{\max},+\tau_{\max}).
 ```
 
-Therefore,
+Two symmetric torque limits, ±5 N·m and ±3 N·m, were examined.
+
+### 1. Moderate Saturation: ±5 N·m
+
+The motor torque required to maintain the 30° target under nominal conditions is approximately **3.6052 N·m**. Therefore, a ±5 N·m actuator can provide sufficient steady-state torque to reach and hold the target.
+
+| Performance metric | No saturation | ±5 N·m limit |
+|---|---:|---:|
+| Final angle | 30.0000° | 30.0000° |
+| Interpolated 2% settling time | 0.84685 s | 0.85881 s |
+| Steady-state tracking error | ≈ 0° | ≈ 0° |
+
+The actuator initially remains at its positive torque limit until approximately **0.04336 s**.
+
+Although the torque constraint changes the transient response, both configurations eventually reach the same target. The settling-time increase is approximately **11.96 ms**.
+
+![Joint angle and requested versus delivered motor torque under the 5 Nm limit](figures/report/figure_05_torque_saturation.png)
+
+The figure compares the joint-angle responses and shows the distinction between requested and delivered motor torque.
+
+### 2. Severe Saturation: ±3 N·m
+
+A ±3 N·m motor cannot maintain the 30° target because the required holding torque exceeds the actuator limit.
+
+At the positive saturated equilibrium, the maximum delivered motor torque balances the gravitational load:
 
 ```math
-\theta_{\mathrm{eq}} = \sin^{-1}\!\left(\frac{\tau_{\max}}{mgL/2}\right) \approx 24.5866^\circ
+\tau_{\max}=\frac{mgL}{2}\sin\theta_{\mathrm{eq}}.
+```
+
+The resulting equilibrium angle is
+
+```math
+\theta_{\mathrm{eq}}
+=\sin^{-1}\left(\frac{\tau_{\max}}{mgL/2}\right)
+\approx 24.586627^\circ.
 ```
 
 | Metric | Result |
 |---|---:|
 | Theoretical equilibrium angle | 24.586627° |
 | Simulated angle at 80 s | 24.586684° |
-| Absolute angle difference at 80 s | 0.000057° |
+| Absolute angle difference | 0.000057° |
 | Angular velocity at 80 s | −2.23 × 10⁻⁵ rad/s |
-| Steady-state test over the final 1 s | Passed |
+| Steady-state criterion over the final 1 s | Passed |
 
-The 40-second response did **not** meet the notebook's steady-state criterion; extending the simulation to 80 seconds confirmed that the response satisfies it. This illustrates the slow convergence that can occur under sustained torque saturation.
+### 3. Torque Saturation History
+
+The ±3 N·m simulation exhibits three distinct operating intervals.
+
+| Time interval | Actuator state |
+|---|---|
+| 0–0.097198 s | Positive saturation |
+| 0.097198–0.553063 s | Unsaturated |
+| 0.553063–80 s | Positive saturation |
+
+After approximately **0.553063 s**, the actuator remains positively saturated throughout the remainder of the 80-second simulation.
+
+Near the final equilibrium, the controller requests approximately **4.8896 N·m**, while the actuator delivers only **3 N·m**.
+
+During sustained saturation, the delivered motor torque is fixed at its limit. Consequently, the controller's derivative-feedback term cannot independently modify the delivered torque. The assumed physical viscous damping remains active and contributes to the gradual decay of oscillations.
+
+### 4. Long-Term Convergence
+
+The 40-second simulation did not satisfy the specified steady-state criterion. Extending the simulation to 80 seconds confirmed convergence toward the theoretical saturated equilibrium within the adopted numerical threshold.
+
+![Long-term convergence under severe torque saturation](figures/report/figure_06_long_term_convergence.png)
+
+These results demonstrate that actuator torque limits can alter both transient performance and the achievable equilibrium angle. When available motor torque is insufficient to balance gravity at the desired position, nominal gravity compensation cannot eliminate the resulting tracking error.
+
+
 
 ## Tools and Libraries
 
