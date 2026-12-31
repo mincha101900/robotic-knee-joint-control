@@ -176,8 +176,11 @@ Actuator torque saturation was investigated by limiting the delivered motor torq
 The delivered torque is defined as
 
 ```math
-\tau_m = \operatorname{clip}(\tau_{\mathrm{req}},
--\tau_{\max},+\tau_{\max}).
+\tau_m = \mathrm{clip}\left(
+\tau_{\mathrm{req}},
+-\tau_{\max},
++\tau_{\max}
+\right)
 ```
 
 Two symmetric torque limits, ±5 N·m and ±3 N·m, were examined.
@@ -249,7 +252,6 @@ The 40-second simulation did not satisfy the specified steady-state criterion. E
 ![Long-term convergence under severe torque saturation](figures/report/figure_06_long_term_convergence.png)
 
 These results demonstrate that actuator torque limits can alter both transient performance and the achievable equilibrium angle. When available motor torque is insufficient to balance gravity at the desired position, nominal gravity compensation cannot eliminate the resulting tracking error.
-
 
 
 ## Tools and Libraries
