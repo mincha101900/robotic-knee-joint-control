@@ -307,6 +307,52 @@ robotic-knee-joint-control/
 
 The notebook uses relative paths such as `../figures` when exporting images. Launch JupyterLab from the `notebooks` folder, or adjust those paths for your working directory.
 
+## Numerical Methods and Reproducibility
+
+### Numerical Integration
+
+The equations of motion were numerically integrated using `scipy.integrate.solve_ivp` with the default **RK45** method, an adaptive explicit Runge–Kutta method of order 5(4).
+
+| Numerical setting | Value |
+|---|---|
+| Integration method | RK45 |
+| Relative tolerance (`rtol`) | `1e-9` |
+| Absolute tolerance (`atol`) | `1e-11` |
+| Standard simulation interval | 0–5 s |
+| Extended simulation intervals | 0–40 s and 0–80 s |
+| Standard output sampling interval | 0.01 s |
+| Initial joint angle | 0° |
+| Initial angular velocity | 0 rad/s |
+
+The solver tolerances control local numerical integration errors and do not independently guarantee global solution accuracy.
+
+### Refined Performance Metrics
+
+To improve measurement accuracy beyond the sampled simulation output, the following methods were implemented:
+
+- **Peak angle and overshoot:** Dense-output interpolation combined with `scipy.optimize.brentq` to locate angular-velocity zero crossings.
+- **Settling time:** The final crossing of the ±2% target-angle tolerance band was refined using continuous solution interpolation and root finding.
+- **RMS motor torque:** The squared torque was integrated numerically over the 0–5 s interval using 5,001 evaluation points and the trapezoidal rule.
+- **Mass uncertainty:** Simulated equilibrium angles were compared against static equilibrium calculations and a first-order analytical approximation.
+- **Torque saturation:** Saturation transitions were identified by locating the crossings of the requested torque and the actuator limits.
+- **Long-term convergence:** Extended simulations were used to verify steady-state behavior under the ±3 N·m torque limit.
+
+### Reproducing the Results
+
+The complete simulation workflow is available in the Jupyter Notebook:
+
+[Open the simulation notebook](notebooks/robotic_knee_dynamics_pd_control_v2.ipynb)
+
+For an immutable reference to the model and numerical analyses documented in this project, use the following notebook revision:
+
+`15daa64a8f9eeb59fb2e314b707f60d4d54cdab0`
+
+[View the reference revision](https://github.com/mincha101900/robotic-knee-joint-control/commit/15daa64a8f9eeb59fb2e314b707f60d4d54cdab0)
+
+The README may evolve independently of this notebook revision. Exact dependency versions have not been pinned, so reproducing the results on another environment may require compatible Python package versions.
+
+All results represent **numerical verification of an assumed physical model**, not experimental validation against a physical robotic knee joint.
+
 ## Limitations and Future Work
 
 This is a simplified numerical model rather than an experimentally validated robotic knee. Its assumptions include one rotational degree of freedom, a uniform-rod lower leg, ideal state measurements, and instantaneous commanded motor torque (subject to saturation where specified). The damping coefficient was selected as a modeling assumption.
